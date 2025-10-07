@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI猜猜我是谁 - 智能角色扮演猜谜游戏</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- 游戏标题区域 -->
+        <header class="header">
+            <h1 class="title">🎭 AI猜猜我是谁</h1>
+            <p class="subtitle">通过提问，猜出AI扮演的神秘角色</p>
+        </header>
+
+        <!-- 游戏设置区域 -->
+        <main class="main-content">
+            <div class="game-card">
+                <h2 class="card-title">开始新游戏</h2>
+
+                <!-- 难度选择 -->
+                <div class="setting-group">
+                    <label class="setting-label">选择难度：</label>
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn" data-difficulty="easy">
+                            <span class="difficulty-icon">😊</span>
+                            <span class="difficulty-name">简单</span>
+                            <span class="difficulty-desc">10-15个问题给出明显提示</span>
+                        </button>
+                        <button class="difficulty-btn active" data-difficulty="medium">
+                            <span class="difficulty-icon">🤔</span>
+                            <span class="difficulty-name">中等</span>
+                            <span class="difficulty-desc">15-20个问题，提示相对隐晦</span>
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="hard">
+                            <span class="difficulty-icon">😎</span>
+                            <span class="difficulty-name">困难</span>
+                            <span class="difficulty-desc">20+个问题，最小化直接提示</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 类别选择 -->
+                <div class="setting-group">
+                    <label class="setting-label">选择类别（可选）：</label>
+                    <div class="category-buttons">
+                        <button class="category-btn active" data-category="random">
+                            <span class="category-icon">🎲</span>
+                            <span class="category-name">随机</span>
+                        </button>
+                        <button class="category-btn" data-category="historical">
+                            <span class="category-icon">📜</span>
+                            <span class="category-name">历史人物</span>
+                        </button>
+                        <button class="category-btn" data-category="literary">
+                            <span class="category-icon">📚</span>
+                            <span class="category-name">文学角色</span>
+                        </button>
+                        <button class="category-btn" data-category="film">
+                            <span class="category-icon">🎬</span>
+                            <span class="category-name">影视角色</span>
+                        </button>
+                        <button class="category-btn" data-category="fictional">
+                            <span class="category-icon">✨</span>
+                            <span class="category-name">虚构职业</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 开始按钮 -->
+                <button class="start-btn" id="startGameBtn">
+                    <span class="btn-text">开始游戏</span>
+                    <span class="btn-icon">🚀</span>
+                </button>
+            </div>
+
+            <!-- 游戏说明 -->
+            <div class="info-card">
+                <h3 class="info-title">游戏规则</h3>
+                <ul class="info-list">
+                    <li>🎯 AI会扮演一个特定角色（历史人物、文学角色、影视角色等）</li>
+                    <li>💬 你可以向AI提问任何问题，AI会以角色身份回答</li>
+                    <li>🔍 通过问答逐步缩小范围，推理出正确答案</li>
+                    <li>💡 达到一定问题数量后可以获取提示</li>
+                    <li>🎉 猜对答案后会展示角色详细信息和知识扩展</li>
+                </ul>
+            </div>
+
+            <!-- 游戏历史记录 -->
+            <div class="history-card">
+                <h3 class="info-title">最近游戏记录</h3>
+                <div id="historyList" class="history-list">
+                    <p class="empty-text">暂无游戏记录</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>基于 LangChain + DeepSeek/OpenAI 构建</p>
+        </footer>
+    </div>
+
+    <!-- 加载动画 -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">正在创建游戏...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+    <script>
+        // 初始化首页
+        document.addEventListener('DOMContentLoaded', () => {
+            initIndexPage();
+        });
+    </script>
+</body>
+</html>

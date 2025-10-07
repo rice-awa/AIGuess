@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏进行中 - AI猜猜我是谁</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="game-page">
+    <div class="game-container">
+        <!-- 游戏头部 -->
+        <header class="game-header">
+            <div class="game-header-left">
+                <h1 class="game-title">🎭 AI猜猜我是谁</h1>
+            </div>
+            <div class="game-header-right">
+                <button class="header-btn" id="backBtn" title="返回首页">
+                    <span>🏠</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 游戏主体区域 -->
+        <div class="game-layout">
+            <!-- 左侧：角色信息区域 -->
+            <aside class="game-sidebar">
+                <div class="character-card">
+                    <div class="character-avatar">
+                        <span class="avatar-icon">❓</span>
+                    </div>
+                    <div class="character-hint" id="initialHint">
+                        我是一个神秘角色...
+                    </div>
+                </div>
+
+                <!-- 游戏统计信息 -->
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">问题数量</span>
+                        <span class="stat-value" id="questionCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">难度</span>
+                        <span class="stat-value" id="difficultyLevel">中等</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">游戏时长</span>
+                        <span class="stat-value" id="gameTimer">00:00</span>
+                    </div>
+                </div>
+
+                <!-- 提示按钮 -->
+                <button class="hint-btn" id="hintBtn" disabled>
+                    <span class="hint-icon">💡</span>
+                    <span class="hint-text">获取提示</span>
+                    <span class="hint-count" id="nextHintAt">(10个问题后)</span>
+                </button>
+
+                <!-- 功能按钮 -->
+                <div class="action-buttons">
+                    <button class="action-btn guess-btn" id="guessBtn">
+                        <span>🎯 我要猜答案</span>
+                    </button>
+                    <button class="action-btn surrender-btn" id="surrenderBtn">
+                        <span>🏳️ 投降</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 右侧：对话区域 -->
+            <main class="game-main">
+                <!-- 对话历史 -->
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-welcome">
+                        <p class="welcome-text">👋 欢迎来到游戏！我已经准备好了，开始向我提问吧~</p>
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <textarea
+                            class="chat-input"
+                            id="questionInput"
+                            placeholder="输入你的问题..."
+                            rows="2"
+                        ></textarea>
+                        <button class="send-btn" id="sendBtn">
+                            <span class="send-icon">📤</span>
+                            <span class="send-text">发送</span>
+                        </button>
+                    </div>
+                    <div class="input-tips">
+                        <span class="tip-item">💡 提示：可以问关于时代、职业、成就等问题</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 猜答案弹窗 -->
+    <div id="guessModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🎯 提交你的答案</h3>
+                <button class="modal-close" id="closeGuessModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">请输入你认为的角色名字：</p>
+                <input
+                    type="text"
+                    class="guess-input"
+                    id="guessInput"
+                    placeholder="例如：拿破仑、哈姆雷特、钢铁侠..."
+                />
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" id="cancelGuessBtn">取消</button>
+                <button class="modal-btn submit-btn" id="submitGuessBtn">提交答案</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 投降确认弹窗 -->
+    <div id="surrenderModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🏳️ 确认投降？</h3>
+                <button class="modal-close" id="closeSurrenderModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">投降后将直接公布答案，确定要放弃吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" id="cancelSurrenderBtn">再想想</button>
+                <button class="modal-btn submit-btn danger-btn" id="confirmSurrenderBtn">确定投降</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载动画 -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">AI正在思考回答...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+    <script>
+        // 从URL获取session_id
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session_id');
+
+        if (!sessionId) {
+            alert('游戏会话不存在，请重新开始');
+            window.location.href = '/';
+        }
+
+        // 初始化游戏页面
+        document.addEventListener('DOMContentLoaded', () => {
+            initGamePage(sessionId);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏结果 - AI猜猜我是谁</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body class="result-page">
+    <div class="result-container">
+        <!-- 结果头部 -->
+        <header class="result-header">
+            <div class="result-status" id="resultStatus">
+                <div class="status-icon success">🎉</div>
+                <h1 class="status-title">恭喜你，猜对了！</h1>
+                <p class="status-subtitle">太厉害了，你真是推理高手！</p>
+            </div>
+        </header>
+
+        <!-- 角色信息卡片 -->
+        <section class="character-reveal">
+            <div class="reveal-card">
+                <div class="reveal-avatar">
+                    <span class="reveal-icon">👤</span>
+                </div>
+                <h2 class="reveal-name" id="characterName">拿破仑·波拿巴</h2>
+                <div class="reveal-meta">
+                    <span class="meta-tag" id="characterCategory">历史人物</span>
+                    <span class="meta-tag" id="characterPeriod">1769-1821</span>
+                </div>
+            </div>
+
+            <!-- 角色详细信息 -->
+            <div class="character-details">
+                <div class="detail-section">
+                    <h3 class="detail-title">✨ 关键特征</h3>
+                    <div class="detail-content" id="keyFeatures">
+                        <span class="feature-tag">法国皇帝</span>
+                        <span class="feature-tag">军事天才</span>
+                        <span class="feature-tag">拿破仑法典</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="detail-title">📖 背景知识</h3>
+                    <div class="detail-content" id="backgroundInfo">
+                        <p>拿破仑·波拿巴（1769-1821）是法国军事家、政治家，法兰西第一帝国的缔造者。他通过一系列战争击败了多个欧洲国家的联军，建立了庞大的帝国。他颁布的《拿破仑法典》对后世法律体系产生了深远影响。</p>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="detail-title">🎯 主要成就</h3>
+                    <div class="detail-content" id="achievements">
+                        <ul class="achievement-list">
+                            <li>建立法兰西第一帝国，成为法国皇帝</li>
+                            <li>颁布《拿破仑法典》，影响世界法律体系</li>
+                            <li>指挥奥斯特利茨战役等多场经典战役</li>
+                            <li>推动欧洲现代化进程</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 游戏统计 -->
+        <section class="game-summary">
+            <h3 class="summary-title">📊 本局游戏统计</h3>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-icon">💬</div>
+                    <div class="summary-label">提问次数</div>
+                    <div class="summary-value" id="totalQuestions">12</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">💡</div>
+                    <div class="summary-label">使用提示</div>
+                    <div class="summary-value" id="hintsUsed">1</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">⏱️</div>
+                    <div class="summary-label">游戏时长</div>
+                    <div class="summary-value" id="gameDuration">8分32秒</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">🎲</div>
+                    <div class="summary-label">难度</div>
+                    <div class="summary-value" id="gameDifficulty">中等</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 对话回顾 -->
+        <section class="conversation-review">
+            <h3 class="summary-title">💭 对话回顾</h3>
+            <div class="review-container" id="conversationReview">
+                <!-- 对话历史将通过JS动态插入 -->
+            </div>
+        </section>
+
+        <!-- 知识扩展 -->
+        <section class="knowledge-expansion">
+            <h3 class="summary-title">📚 知识扩展</h3>
+            <div class="expansion-content" id="knowledgeExpansion">
+                <div class="expansion-item">
+                    <h4>🔍 趣闻轶事</h4>
+                    <p>拿破仑的身高一直是个有趣的话题。虽然人们常说他很矮小，但实际上他的身高约为168厘米，在当时的法国属于平均水平。这个误解源于法制和英制单位的换算差异。</p>
+                </div>
+                <div class="expansion-item">
+                    <h4>🌍 历史影响</h4>
+                    <p>拿破仑战争改变了欧洲的政治格局，促进了民族主义的兴起。他的《拿破仑法典》至今仍是许多国家民法的基础，对现代法律体系产生了深远影响。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 操作按钮 -->
+        <div class="result-actions">
+            <button class="result-btn primary-btn" id="playAgainBtn">
+                <span>🔄 再玩一局</span>
+            </button>
+            <button class="result-btn secondary-btn" id="backHomeBtn">
+                <span>🏠 返回首页</span>
+            </button>
+            <button class="result-btn share-btn" id="shareBtn">
+                <span>📤 分享结果</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div id="shareModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📤 分享游戏结果</h3>
+                <button class="modal-close" id="closeShareModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="share-text" id="shareText">
+                    我在"AI猜猜我是谁"游戏中，用12个问题猜出了"拿破仑·波拿巴"！你也来挑战一下吧~
+                </div>
+                <button class="copy-btn" id="copyShareText">
+                    <span>📋 复制文本</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+    <script>
+        // 从URL获取session_id
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session_id');
+
+        if (!sessionId) {
+            alert('游戏会话不存在，请重新开始');
+            window.location.href = '/';
+        }
+
+        // 初始化结果页面
+        document.addEventListener('DOMContentLoaded', () => {
+            initResultPage(sessionId);
+        });
+    </script>
+</body>
+</html>
