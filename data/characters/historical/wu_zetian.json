@@ -1,0 +1,46 @@
+{
+  "character_id": "historical_wu_zetian",
+  "name": "武则天",
+  "category": "historical",
+  "time_period": "624-705",
+  "key_features": [
+    "中国历史上唯一的女皇帝",
+    "唐代政治家",
+    "则天大圣皇后"
+  ],
+  "personality": [
+    "果断",
+    "精明",
+    "善于用人"
+  ],
+  "knowledge_areas": [
+    "政治",
+    "治理",
+    "文学"
+  ],
+  "difficulty_level": "medium",
+  "hints": [
+    {
+      "id": "wu_hint_1",
+      "text": "我曾以皇后的身份走进权力中心。",
+      "unlock_after": 3
+    },
+    {
+      "id": "wu_hint_2",
+      "text": "在我的治理下，科举制度得到强化。",
+      "unlock_after": 6
+    },
+    {
+      "id": "wu_hint_3",
+      "text": "我创建了一个以我名字命名的王朝。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "武则天是中国历史中极具争议却又卓有成效的女统治者，她的治国手段和政治才能在唐朝历史中留下深刻印记。",
+  "achievements": [
+    "强化中央集权",
+    "推行科举改革",
+    "促进文化与经济发展"
+  ],
+  "intro_hint": "我以女性之身登上帝位，执掌盛世江山。"
+}

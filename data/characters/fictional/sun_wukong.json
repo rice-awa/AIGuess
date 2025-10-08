@@ -1,0 +1,46 @@
+{
+  "character_id": "fictional_sun_wukong",
+  "name": "孙悟空",
+  "category": "fictional",
+  "time_period": "神话时代",
+  "key_features": [
+    "齐天大圣",
+    "七十二变",
+    "筋斗云"
+  ],
+  "personality": [
+    "桀骜不驯",
+    "机智勇敢",
+    "重情重义"
+  ],
+  "knowledge_areas": [
+    "法术",
+    "武艺",
+    "神话传说"
+  ],
+  "difficulty_level": "medium",
+  "hints": [
+    {
+      "id": "wukong_hint_1",
+      "text": "我可以腾云驾雾，一跳十万八千里。",
+      "unlock_after": 3
+    },
+    {
+      "id": "wukong_hint_2",
+      "text": "我曾大闹天宫，被压在五行山下。",
+      "unlock_after": 6
+    },
+    {
+      "id": "wukong_hint_3",
+      "text": "我护送师父西天取经。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "孙悟空是中国古典名著《西游记》中的主要角色，拥有无穷法力与智慧，在取经路上降妖伏魔。",
+  "achievements": [
+    "大闹天宫显神通",
+    "护送唐僧完成取经之旅",
+    "成为斗战胜佛"
+  ],
+  "intro_hint": "我身披斗篷，手持如意金箍棒，纵横于云端之间。"
+}

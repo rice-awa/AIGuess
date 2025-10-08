@@ -1080,88 +1080,90 @@ async function loadGameResult() {
 /**
  * 更新结果状态
  */
-function updateResultStatus(isCorrect) {
+function updateResultStatus(result) {
     const statusDiv = document.getElementById('resultStatus');
     if (!statusDiv) return;
 
-    if (isCorrect) {
-        statusDiv.innerHTML = `
-            <div class="status-icon success">🎉</div>
-            <h1 class="status-title">恭喜你，猜对了！</h1>
-            <p class="status-subtitle">太厉害了，你真是推理高手！</p>
-        `;
-    } else {
-        statusDiv.innerHTML = `
-            <div class="status-icon">😢</div>
-            <h1 class="status-title">很遗憾，答案不对</h1>
-            <p class="status-subtitle">没关系，再接再厉！</p>
-        `;
-    }
+    const reasonKey = result?.is_correct ? 'correct' : normalizeGameOverReason(result);
+    const config = RESULT_STATUS_CONFIG[reasonKey] || RESULT_STATUS_CONFIG.default;
+    const subtitle = result?.subtitle_override || result?.message || config.subtitle;
+    const iconClass = reasonKey === 'correct' ? 'status-icon success' : 'status-icon';
+
+    statusDiv.innerHTML = `
+        <div class="${iconClass}">${result?.icon_override || config.icon}</div>
+        <h1 class="status-title">${result?.title_override || config.title}</h1>
+        <p class="status-subtitle">${subtitle}</p>
+    `;
 }
 
 /**
  * 更新角色信息
  */
-function updateCharacterInfo(info) {
-    // 更新角色名称
+function updateCharacterInfo(info = {}) {
     const nameElement = document.getElementById('characterName');
     if (nameElement) {
-        nameElement.textContent = info.name;
+        nameElement.textContent = info.name || '神秘角色';
     }
 
-    // 更新类别和时期
     const categoryElement = document.getElementById('characterCategory');
     if (categoryElement) {
-        categoryElement.textContent = info.category;
+        categoryElement.textContent = info.category || '未知类别';
     }
 
     const periodElement = document.getElementById('characterPeriod');
     if (periodElement) {
-        periodElement.textContent = info.time_period;
+        periodElement.textContent = info.time_period || '时代未提供';
     }
 
-    // 更新关键特征
     const featuresElement = document.getElementById('keyFeatures');
-    if (featuresElement && info.key_features) {
-        featuresElement.innerHTML = info.key_features
-            .map(feature => `<span class="feature-tag">${feature}</span>`)
-            .join('');
+    if (featuresElement) {
+        const features = Array.isArray(info.key_features) ? info.key_features : [];
+        featuresElement.innerHTML = features.length
+            ? features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')
+            : '<span class="feature-tag">暂无特征信息</span>';
     }
 
-    // 更新背景知识
     const backgroundElement = document.getElementById('backgroundInfo');
     if (backgroundElement) {
-        backgroundElement.innerHTML = `<p>${info.background}</p>`;
+        backgroundElement.innerHTML = info.background
+            ? `<p>${info.background}</p>`
+            : '<p>暂未提供详细背景介绍。</p>';
     }
 
-    // 更新成就列表
     const achievementsElement = document.getElementById('achievements');
-    if (achievementsElement && info.achievements) {
-        achievementsElement.innerHTML = `
-            <ul class="achievement-list">
-                ${info.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
-            </ul>
-        `;
+    if (achievementsElement) {
+        const achievements = Array.isArray(info.achievements) ? info.achievements : [];
+        achievementsElement.innerHTML = achievements.length
+            ? `
+                <ul class="achievement-list">
+                    ${achievements.map(achievement => `<li>${achievement}</li>`).join('')}
+                </ul>
+              `
+            : '<p>暂无成就信息。</p>';
     }
 }
 
 /**
  * 更新游戏统计
  */
-function updateGameSummary(summary) {
+function updateGameSummary(summary = {}) {
     const totalQuestionsElement = document.getElementById('totalQuestions');
     if (totalQuestionsElement) {
-        totalQuestionsElement.textContent = summary.total_questions;
+        const total = summary.total_questions ?? summary.question_count;
+        totalQuestionsElement.textContent = typeof total === 'number' ? total : '-';
     }
 
     const hintsUsedElement = document.getElementById('hintsUsed');
     if (hintsUsedElement) {
-        hintsUsedElement.textContent = summary.hints_used;
+        const hints = summary.hints_used ?? summary.used_hints ?? summary.hints;
+        hintsUsedElement.textContent = typeof hints === 'number' ? hints : '-';
     }
 
     const durationElement = document.getElementById('gameDuration');
     if (durationElement) {
-        durationElement.textContent = formatDuration(summary.duration);
+        const duration = summary.duration ?? summary.elapsed_seconds ?? summary.time_elapsed;
+        durationElement.textContent =
+            typeof duration === 'number' ? formatDuration(Math.max(0, Math.floor(duration))) : '--:--';
     }
 
     const difficultyElement = document.getElementById('gameDifficulty');
@@ -1171,7 +1173,8 @@ function updateGameSummary(summary) {
             medium: '中等',
             hard: '困难',
         };
-        difficultyElement.textContent = difficultyMap[summary.difficulty] || summary.difficulty;
+        const difficulty = summary.difficulty ?? summary.difficulty_level;
+        difficultyElement.textContent = difficultyMap[difficulty] || difficulty || '未知';
     }
 }
 
@@ -1180,9 +1183,15 @@ function updateGameSummary(summary) {
  */
 function updateConversationReview(conversation) {
     const reviewContainer = document.getElementById('conversationReview');
-    if (!reviewContainer || !conversation || conversation.length === 0) return;
+    if (!reviewContainer) return;
 
-    reviewContainer.innerHTML = conversation
+    const history = Array.isArray(conversation) ? conversation : [];
+    if (history.length === 0) {
+        reviewContainer.innerHTML = '<p>本局对话记录暂无可展示内容。</p>';
+        return;
+    }
+
+    reviewContainer.innerHTML = history
         .map((item, index) => `
             <div class="review-item">
                 <div class="review-question">
@@ -1194,6 +1203,28 @@ function updateConversationReview(conversation) {
             </div>
         `)
         .join('');
+}
+
+/**
+ * 更新分享文案
+ */
+function updateShareText(result) {
+    const shareTextElement = document.getElementById('shareText');
+    if (!shareTextElement) return;
+
+    const summary = result?.game_summary || {};
+    const totalQuestions = summary.total_questions ?? summary.question_count;
+    const difficultyMap = { easy: '简单', medium: '中等', hard: '困难' };
+    const difficulty = summary.difficulty ?? summary.difficulty_level;
+    const difficultyLabel = difficultyMap[difficulty] || difficulty || '未知难度';
+    const name = result?.character_info?.name || '神秘角色';
+
+    if (result?.is_correct) {
+        const questionLabel = typeof totalQuestions === 'number' ? `${totalQuestions}个问题` : '多轮提问';
+        shareTextElement.textContent = `我在“AI猜猜我是谁”游戏中，用${questionLabel}成功猜出了“${name}”（${difficultyLabel}）！来和我一起挑战吧~`;
+    } else {
+        shareTextElement.textContent = `我刚刚在“AI猜猜我是谁”游戏中对战AI，最终揭晓的角色是“${name}”（${difficultyLabel}）。下次一定要猜对！`;
+    }
 }
 
 /**

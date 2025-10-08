@@ -1,0 +1,46 @@
+{
+  "character_id": "literary_sherlock_holmes",
+  "name": "夏洛克·福尔摩斯",
+  "category": "literary",
+  "time_period": "19世纪末-20世纪初伦敦",
+  "key_features": [
+    "伦敦贝克街的侦探",
+    "善于演绎推理",
+    "小提琴爱好者"
+  ],
+  "personality": [
+    "冷静",
+    "理性",
+    "有些古怪"
+  ],
+  "knowledge_areas": [
+    "侦探推理",
+    "化学",
+    "犯罪心理"
+  ],
+  "difficulty_level": "easy",
+  "hints": [
+    {
+      "id": "holmes_hint_1",
+      "text": "我与一位医生朋友共同记录案件。",
+      "unlock_after": 2
+    },
+    {
+      "id": "holmes_hint_2",
+      "text": "烟斗与放大镜是我的象征。",
+      "unlock_after": 5
+    },
+    {
+      "id": "holmes_hint_3",
+      "text": "莫里亚蒂教授是我的宿敌。",
+      "unlock_after": 8
+    }
+  ],
+  "background_info": "夏洛克·福尔摩斯是英国作家阿瑟·柯南·道尔笔下的传奇侦探，以缜密的逻辑和敏锐观察力解决了无数看似不可能的案件。",
+  "achievements": [
+    "解开巴斯克维尔的猎犬之谜",
+    "挫败莫里亚蒂犯罪集团",
+    "创造现代侦探学范式"
+  ],
+  "intro_hint": "我善用细节，还原真相，经常与华生同行。"
+}

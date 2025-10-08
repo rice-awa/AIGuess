@@ -1,0 +1,46 @@
+{
+  "character_id": "film_indiana_jones",
+  "name": "印第安纳·琼斯",
+  "category": "film",
+  "time_period": "20世纪冒险时代",
+  "key_features": [
+    "考古学教授",
+    "冒险家",
+    "长鞭和软呢帽"
+  ],
+  "personality": [
+    "勇敢",
+    "机智",
+    "充满好奇"
+  ],
+  "knowledge_areas": [
+    "考古学",
+    "古代文明",
+    "语言学"
+  ],
+  "difficulty_level": "medium",
+  "hints": [
+    {
+      "id": "indy_hint_1",
+      "text": "我在课堂内外都探索历史遗迹。",
+      "unlock_after": 3
+    },
+    {
+      "id": "indy_hint_2",
+      "text": "我的冒险常常与纳粹对峙。",
+      "unlock_after": 6
+    },
+    {
+      "id": "indy_hint_3",
+      "text": "圣杯与约柜都出现在我的旅程中。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "印第安纳·琼斯是著名冒险系列电影的主角，集学者与冒险家于一身，通过惊险旅程揭开古老遗迹的秘密。",
+  "achievements": [
+    "寻找失落的约柜",
+    "阻止纳粹利用圣杯",
+    "多次拯救世界免遭古代力量危机"
+  ],
+  "intro_hint": "我手握长鞭，穿梭于古老遗迹与危险陷阱之间。"
+}

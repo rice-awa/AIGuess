@@ -1,0 +1,46 @@
+{
+  "character_id": "historical_marie_curie",
+  "name": "玛丽·居里",
+  "category": "historical",
+  "time_period": "1867-1934",
+  "key_features": [
+    "放射性研究先驱",
+    "两度诺贝尔奖获得者",
+    "巴黎大学教授"
+  ],
+  "personality": [
+    "专注",
+    "坚韧",
+    "低调"
+  ],
+  "knowledge_areas": [
+    "物理",
+    "化学",
+    "科学研究"
+  ],
+  "difficulty_level": "easy",
+  "hints": [
+    {
+      "id": "curie_hint_1",
+      "text": "我与丈夫共同发现了新的化学元素。",
+      "unlock_after": 2
+    },
+    {
+      "id": "curie_hint_2",
+      "text": "我曾在第一次世界大战中驾驶流动X光车。",
+      "unlock_after": 5
+    },
+    {
+      "id": "curie_hint_3",
+      "text": "我的研究对象最终影响了我的健康。",
+      "unlock_after": 8
+    }
+  ],
+  "background_info": "玛丽·居里是放射性研究的开创者，她与丈夫皮埃尔·居里一起发现了钋和镭，并成为第一位同时获得诺贝尔物理奖和化学奖的科学家。",
+  "achievements": [
+    "发现钋和镭",
+    "提出放射性理论",
+    "创建巴黎和华沙的居里研究所"
+  ],
+  "intro_hint": "我曾手握试管，照亮未知的微观世界。"
+}

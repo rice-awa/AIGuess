@@ -1,0 +1,46 @@
+{
+  "character_id": "film_princess_leia",
+  "name": "莱娅·奥加纳",
+  "category": "film",
+  "time_period": "银河帝国时期",
+  "key_features": [
+    "反抗军领袖",
+    "银河公主",
+    "光剑战士的姐妹"
+  ],
+  "personality": [
+    "坚定",
+    "聪慧",
+    "富有同情心"
+  ],
+  "knowledge_areas": [
+    "外交",
+    "军事策略",
+    "星际政治"
+  ],
+  "difficulty_level": "hard",
+  "hints": [
+    {
+      "id": "leia_hint_1",
+      "text": "我常穿着白色礼服，执掌义军行动。",
+      "unlock_after": 3
+    },
+    {
+      "id": "leia_hint_2",
+      "text": "我是两个强大原力使用者的亲人之一。",
+      "unlock_after": 6
+    },
+    {
+      "id": "leia_hint_3",
+      "text": "被俘后我曾在死星上坚守秘密。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "莱娅·奥加纳是《星球大战》系列的重要角色，她以公主身份领导反抗军对抗帝国，为银河自由而奋斗。",
+  "achievements": [
+    "协助摧毁死星",
+    "统筹反抗军战略",
+    "推动新共和国的建立"
+  ],
+  "intro_hint": "我在星际战火中成长，从公主变成坚韧的指挥官。"
+}

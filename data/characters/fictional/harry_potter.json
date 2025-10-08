@@ -1,0 +1,46 @@
+{
+  "character_id": "fictional_harry_potter",
+  "name": "哈利·波特",
+  "category": "fictional",
+  "time_period": "20世纪末魔法世界",
+  "key_features": [
+    "被选中的男孩",
+    "霍格沃茨学生",
+    "闪电形疤痕"
+  ],
+  "personality": [
+    "勇敢",
+    "忠诚",
+    "富有同情心"
+  ],
+  "knowledge_areas": [
+    "魔法",
+    "魁地奇",
+    "黑魔法防御术"
+  ],
+  "difficulty_level": "easy",
+  "hints": [
+    {
+      "id": "harry_hint_1",
+      "text": "我从小与姨妈一家住在楼梯下。",
+      "unlock_after": 2
+    },
+    {
+      "id": "harry_hint_2",
+      "text": "猫头鹰经常给我送信。",
+      "unlock_after": 5
+    },
+    {
+      "id": "harry_hint_3",
+      "text": "我与一位黑魔头有宿命对决。",
+      "unlock_after": 8
+    }
+  ],
+  "background_info": "哈利·波特是J.K.罗琳创作的魔法世界主角，他在霍格沃茨魔法学校成长，与朋友们一起对抗伏地魔。",
+  "achievements": [
+    "多次挫败伏地魔的阴谋",
+    "成为魁地奇球队的找球手",
+    "联合朋友守护魔法世界"
+  ],
+  "intro_hint": "我在魔法世界成长，肩负着光明与黑暗的较量。"
+}

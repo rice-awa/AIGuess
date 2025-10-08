@@ -1,0 +1,46 @@
+{
+  "character_id": "literary_jane_eyre",
+  "name": "简·爱",
+  "category": "literary",
+  "time_period": "19世纪维多利亚时代",
+  "key_features": [
+    "家庭教师",
+    "坚韧自立",
+    "追求平等爱情"
+  ],
+  "personality": [
+    "独立",
+    "敏感",
+    "勇敢"
+  ],
+  "knowledge_areas": [
+    "教育",
+    "文学",
+    "人文关怀"
+  ],
+  "difficulty_level": "easy",
+  "hints": [
+    {
+      "id": "jane_hint_1",
+      "text": "我在一座庄园担任家庭教师。",
+      "unlock_after": 2
+    },
+    {
+      "id": "jane_hint_2",
+      "text": "火灾揭开了我深爱之人的秘密。",
+      "unlock_after": 5
+    },
+    {
+      "id": "jane_hint_3",
+      "text": "我坚持爱情与尊严同等重要。",
+      "unlock_after": 8
+    }
+  ],
+  "background_info": "《简·爱》是夏洛蒂·勃朗特的代表作，讲述孤女简·爱追求自由与爱情的成长故事，彰显女性自尊与独立。",
+  "achievements": [
+    "影响维多利亚时代女性意识觉醒",
+    "成为英国文学中坚韧女性的象征",
+    "推动现代爱情小说的发展"
+  ],
+  "intro_hint": "我出身卑微，却从未放弃内心的尊严与热情。"
+}

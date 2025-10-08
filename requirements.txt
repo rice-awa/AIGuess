@@ -1,0 +1,5 @@
+Flask>=3.0.0
+python-dotenv>=1.0.0
+langchain-core>=0.1.37
+langchain-openai>=0.1.7
+langchain-deepseek>=0.1.1

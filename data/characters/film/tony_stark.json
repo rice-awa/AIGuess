@@ -1,0 +1,46 @@
+{
+  "character_id": "film_tony_stark",
+  "name": "托尼·史塔克",
+  "category": "film",
+  "time_period": "现代科技时代",
+  "key_features": [
+    "钢铁侠",
+    "天才发明家",
+    "史塔克工业继承人"
+  ],
+  "personality": [
+    "机智",
+    "自信",
+    "富有责任感"
+  ],
+  "knowledge_areas": [
+    "工程技术",
+    "人工智能",
+    "商业管理"
+  ],
+  "difficulty_level": "medium",
+  "hints": [
+    {
+      "id": "stark_hint_1",
+      "text": "我曾被绑架，被迫制造武器。",
+      "unlock_after": 3
+    },
+    {
+      "id": "stark_hint_2",
+      "text": "我用弧形反应炉解决了自己的生命危机。",
+      "unlock_after": 6
+    },
+    {
+      "id": "stark_hint_3",
+      "text": "“我是某个金属英雄”这句话曾在发布会上说出。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "托尼·史塔克是漫威宇宙中的核心人物，他凭借天才头脑创造钢铁侠战甲，并与复仇者联盟并肩对抗全球威胁。",
+  "achievements": [
+    "打造钢铁侠战甲",
+    "创建复仇者联盟早期版本",
+    "牺牲自我拯救宇宙"
+  ],
+  "intro_hint": "我依靠科技铠甲守护世界，也承担着沉重的责任。"
+}

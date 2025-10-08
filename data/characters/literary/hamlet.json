@@ -1,0 +1,46 @@
+{
+  "character_id": "literary_hamlet",
+  "name": "哈姆雷特",
+  "category": "literary",
+  "time_period": "丹麦王国的动荡年代",
+  "key_features": [
+    "丹麦王子",
+    "复仇者",
+    "哲思独白者"
+  ],
+  "personality": [
+    "犹豫",
+    "敏感",
+    "善于思辨"
+  ],
+  "knowledge_areas": [
+    "哲学",
+    "政治",
+    "戏剧表演"
+  ],
+  "difficulty_level": "medium",
+  "hints": [
+    {
+      "id": "hamlet_hint_1",
+      "text": "我常在舞台上以独白倾诉烦恼。",
+      "unlock_after": 3
+    },
+    {
+      "id": "hamlet_hint_2",
+      "text": "“生存还是毁灭”是我著名的疑问。",
+      "unlock_after": 6
+    },
+    {
+      "id": "hamlet_hint_3",
+      "text": "我要向叔父复仇，为父亲讨回公道。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "《哈姆雷特》是莎士比亚四大悲剧之一，讲述丹麦王子在阴谋与背叛中挣扎的故事，其心理刻画极为深刻。",
+  "achievements": [
+    "揭露丹麦王国的皇室阴谋",
+    "成为文学史上最经典的悲剧角色之一",
+    "启发无数哲学和文学讨论"
+  ],
+  "intro_hint": "我徘徊在生死抉择之间，被复仇的使命推着前行。"
+}

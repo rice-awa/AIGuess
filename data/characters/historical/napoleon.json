@@ -1,0 +1,46 @@
+{
+  "character_id": "historical_napoleon",
+  "name": "拿破仑·波拿巴",
+  "category": "historical",
+  "time_period": "1769-1821",
+  "key_features": [
+    "法兰西第一帝国皇帝",
+    "军事战略家",
+    "拿破仑法典制定者"
+  ],
+  "personality": [
+    "雄心勃勃",
+    "理性",
+    "自信"
+  ],
+  "knowledge_areas": [
+    "军事",
+    "政治",
+    "法律"
+  ],
+  "difficulty_level": "medium",
+  "hints": [
+    {
+      "id": "napoleon_hint_1",
+      "text": "我出生在地中海的一座岛屿。",
+      "unlock_after": 3
+    },
+    {
+      "id": "napoleon_hint_2",
+      "text": "我曾与一位王后有过婚姻。",
+      "unlock_after": 6
+    },
+    {
+      "id": "napoleon_hint_3",
+      "text": "滑铁卢是我人生的转折点。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "拿破仑是法国历史上最具影响力的统治者之一，他以卓绝的军事才能和政治改革塑造了欧洲格局。",
+  "achievements": [
+    "建立法兰西第一帝国",
+    "颁布拿破仑法典",
+    "在欧洲发动多次战争"
+  ],
+  "intro_hint": "我曾在欧洲大陆纵横驰骋，重塑法兰西的命运。"
+}

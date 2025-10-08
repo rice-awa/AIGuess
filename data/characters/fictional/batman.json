@@ -1,0 +1,46 @@
+{
+  "character_id": "fictional_batman",
+  "name": "布鲁斯·韦恩",
+  "category": "fictional",
+  "time_period": "现代哥谭市",
+  "key_features": [
+    "蝙蝠侠",
+    "哥谭守护者",
+    "亿万富豪"
+  ],
+  "personality": [
+    "沉着",
+    "理性",
+    "充满正义感"
+  ],
+  "knowledge_areas": [
+    "侦查",
+    "武术",
+    "科技装备"
+  ],
+  "difficulty_level": "hard",
+  "hints": [
+    {
+      "id": "batman_hint_1",
+      "text": "童年阴影让我选择在夜幕中行动。",
+      "unlock_after": 3
+    },
+    {
+      "id": "batman_hint_2",
+      "text": "我依靠高科技装备而非超能力。",
+      "unlock_after": 6
+    },
+    {
+      "id": "batman_hint_3",
+      "text": "小丑是我最棘手的对手之一。",
+      "unlock_after": 9
+    }
+  ],
+  "background_info": "布鲁斯·韦恩是DC漫画中的蝙蝠侠，白天是哥谭市的企业家，夜晚则化身黑暗骑士与罪恶斗争。",
+  "achievements": [
+    "领导正义联盟",
+    "守护哥谭市免遭犯罪组织侵害",
+    "通过智慧和训练战胜众多超级反派"
+  ],
+  "intro_hint": "我披着披风，借助夜色在哥谭的高楼间守护正义。"
+}

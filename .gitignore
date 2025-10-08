@@ -1,3 +1,6 @@
 .env
 log/
+logs/
+sessions/
+__pycache__/
 config.json
