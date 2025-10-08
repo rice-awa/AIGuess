@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import uuid
 from datetime import datetime
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
 from logger import setup_logger
 from models import CharacterRole, GameHistory, GameHistoryStore, GameSession
@@ -87,6 +88,10 @@ class GameLogic:
         if session.status != "playing":
             logger.info("会话 %s 已结束，返回终止信息", session_id)
             return self._build_game_over_payload(session, message="本局游戏已经结束。")
+
+        guess_attempt = self._extract_guess_attempt(question, session.character.name)
+        if guess_attempt:
+            return self._handle_inline_guess(session, question, guess_attempt)
 
         if session.question_count >= self.MAX_QUESTIONS:
             logger.info("会话 %s 已达到提问上限", session_id)
@@ -225,9 +230,21 @@ class GameLogic:
         answer = character.name.lower().strip()
         cleaned_guess = guess.lower().strip()
         is_correct = cleaned_guess == answer
+        normalized_answer = self._normalize_text(character.name)
+        normalized_guess = self._normalize_text(guess)
+
+        if not is_correct:
+            if normalized_guess == normalized_answer:
+                is_correct = True
+            elif normalized_guess and normalized_guess in normalized_answer:
+                is_correct = True
+            elif normalized_answer and normalized_answer in normalized_guess:
+                is_correct = True
+
         proximity = self.responder.detect_answer_proximity(guess, character.name)
-        if proximity > 0.95:
+        if not is_correct and proximity >= 0.85:
             is_correct = True
+
         return is_correct, proximity
 
     def _build_game_over_payload(
@@ -311,3 +328,98 @@ class GameLogic:
             return datetime.fromisoformat(value)
         except ValueError:
             return datetime.utcnow()
+
+    def _handle_inline_guess(self, session: GameSession, question: str, guess: str) -> Dict[str, object]:
+        """处理在对话中直接猜测身份的情况。"""
+        is_correct, similarity = self._evaluate_guess(session.character, guess)
+        if is_correct:
+            answer_text = f"🎉 好眼力！我正是{session.character.name}。"
+            end_reason = "correct"
+            message = "恭喜你，猜对了！"
+        else:
+            answer_text = f"很遗憾，我并不是{guess}。本局游戏就到这里吧。"
+            end_reason = "wrong_answer"
+            message = "答案不正确，本局游戏结束。"
+
+        session.record_question(question, answer_text)
+        session.mark_ended(is_correct=is_correct, end_reason=end_reason, final_guess=guess)
+        self.save_session(session)
+        self._archive_session(session, similarity_score=similarity)
+
+        payload = self._build_game_over_payload(session, message=message)
+        payload.update(
+            {
+                "answer": answer_text,
+                "question_count": session.question_count,
+                "hint_available": False,
+                "next_hint_at": None,
+                "proximity": similarity,
+            }
+        )
+        return payload
+
+    @staticmethod
+    def _extract_guess_attempt(question: str, character_name: str) -> Optional[str]:
+        """尝试从玩家问题中识别猜测。"""
+        content = question.strip()
+        if len(content) <= 1:
+            return None
+
+        lowered = content.lower()
+        guess_markers = ["我猜", "猜测", "猜想", "猜到", "猜中", "猜的", "答案", "身份", "名字", "叫"]
+        direct_markers = ["你是", "您是", "是不是你", "是不是您"]
+        has_keyword = any(marker in lowered for marker in guess_markers)
+        has_direct_marker = any(marker in lowered for marker in direct_markers)
+        if not has_keyword and not has_direct_marker:
+            return None
+
+        patterns = [
+            r"(?:你|您)?是不是(?P<guess>.+)",
+            r"(?:你|您)?是(?P<guess>.+?)(?:吗|嘛|么|呢)?$",
+            r"^是不是(?P<guess>.+)$",
+            r"我猜(?:你|您)?是(?P<guess>.+)",
+            r"^(?P<guess>.+?)是不是(?:你|您)",
+        ]
+
+        for pattern in patterns:
+            match = re.search(pattern, content, flags=re.IGNORECASE)
+            if not match:
+                continue
+            guess = match.group("guess").strip()
+            guess = re.sub(r"[?？。！!～~、,，\s]+$", "", guess)
+            guess = re.sub(r"^(叫|名为|就是)", "", guess).strip()
+            if not guess:
+                continue
+            if guess in {"谁", "谁呀", "谁啊", "哪位", "什么", "啥"}:
+                continue
+            if not has_keyword and not GameLogic._looks_like_name_guess(guess):
+                continue
+            normalized_guess = GameLogic._normalize_text(guess)
+            normalized_answer = GameLogic._normalize_text(character_name)
+            if normalized_guess == normalized_answer:
+                return character_name
+            return guess
+
+        return None
+
+    @staticmethod
+    def _normalize_text(value: str) -> str:
+        """正则化文本用于模糊匹配。"""
+        cleaned = re.sub(r"[·•.\-_\s\u3000，。,！!？?\(\)（）“”\"'‘’]", "", value.lower())
+        return cleaned
+
+    @staticmethod
+    def _looks_like_name_guess(guess: str) -> bool:
+        """判断提取出的文本是否更像人名而非属性问题。"""
+        normalized = GameLogic._normalize_text(guess)
+        if len(normalized) < 2:
+            return False
+
+        if any(token in guess for token in ["什么", "哪", "几", "多大", "多少", "如何", "怎么"]):
+            return False
+
+        attribute_endings = ("人", "家", "者", "师", "国", "洲", "城", "市", "省", "族", "界", "队", "国人", "时代", "朝", "朝代", "国家", "地方", "职业", "角色", "人物", "帝")
+        if any(guess.endswith(end) for end in attribute_endings):
+            return False
+
+        return True
