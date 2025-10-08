@@ -115,6 +115,7 @@ class GameLogic:
             "hint_available": hint_available,
             "next_hint_at": next_hint_at,
         }
+        payload["success"] = False
 
         if session.question_count >= self.MAX_QUESTIONS:
             payload.update(self._handle_question_limit(session))
@@ -166,6 +167,7 @@ class GameLogic:
             message="恭喜你，猜对了！" if is_correct else "答案不正确，本局游戏结束。",
         )
         payload["proximity"] = similarity
+        payload["success"] = is_correct
         return payload
 
     def surrender(self, session_id: str) -> Dict[str, object]:
@@ -270,6 +272,7 @@ class GameLogic:
             "session_id": session.session_id,
             "game_over": True,
             "is_correct": bool(session.is_correct),
+            "success": bool(session.is_correct),
             "final_guess": session.final_guess,
             "end_reason": session.end_reason or ("correct" if session.is_correct else "wrong_answer"),
             "character_info": character_payload,
@@ -354,6 +357,7 @@ class GameLogic:
                 "hint_available": False,
                 "next_hint_at": None,
                 "proximity": similarity,
+                "success": is_correct,
             }
         )
         return payload
@@ -371,6 +375,11 @@ class GameLogic:
         has_keyword = any(marker in lowered for marker in guess_markers)
         has_direct_marker = any(marker in lowered for marker in direct_markers)
         if not has_keyword and not has_direct_marker:
+            simplified = re.sub(r"[?？。！!～~、,，\s]+$", "", content)
+            simplified = re.sub(r"^[“\"'‘’\s]+", "", simplified)
+            simplified = simplified.strip()
+            if GameLogic._looks_like_name_guess(simplified):
+                return simplified
             return None
 
         patterns = [
@@ -413,6 +422,8 @@ class GameLogic:
         """判断提取出的文本是否更像人名而非属性问题。"""
         normalized = GameLogic._normalize_text(guess)
         if len(normalized) < 2:
+            return False
+        if len(normalized) > 20:
             return False
 
         if any(token in guess for token in ["什么", "哪", "几", "多大", "多少", "如何", "怎么"]):
