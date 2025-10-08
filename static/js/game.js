@@ -6,6 +6,42 @@ const API_BASE_URL = '/api';
 let currentSessionId = null;
 let gameTimer = null;
 let gameStartTime = null;
+let latestGameOverData = null;
+let guessUsed = false;
+
+const GAME_OVER_CONFIG = {
+    wrong_answer: {
+        icon: '😢',
+        title: '很遗憾，回答错误',
+        subtitle: '正确答案已经揭晓，回顾线索再战一次吧。',
+    },
+    surrender: {
+        icon: '🏳️',
+        title: '你选择了投降',
+        subtitle: '本局已提前结束，整理思路再来挑战。',
+    },
+    question_limit: {
+        icon: '⏳',
+        title: '达到提问次数上限',
+        subtitle: 'AI已经公布答案，看看自己还差哪些线索。',
+    },
+    default: {
+        icon: 'ℹ️',
+        title: '本局游戏结束',
+        subtitle: '感谢参与本局游戏，期待你的下一次挑战。',
+    },
+};
+
+const RESULT_STATUS_CONFIG = {
+    correct: {
+        icon: '🎉',
+        title: '恭喜你，猜对了！',
+        subtitle: '太厉害了，你真是推理高手！',
+    },
+    ...GAME_OVER_CONFIG,
+};
+
+const GAME_RESULT_STORAGE_KEY = 'ai_guess_who_last_result';
 
 // ========================================
 // 工具函数
@@ -72,6 +108,45 @@ async function apiRequest(endpoint, options = {}) {
     } catch (error) {
         console.error('API请求错误:', error);
         throw error;
+    }
+}
+
+/**
+ * 缓存游戏结果
+ */
+function cacheGameResult(result) {
+    if (!result) return;
+    const payload = {
+        ...result,
+        session_id: currentSessionId,
+        cached_at: Date.now(),
+    };
+
+    try {
+        sessionStorage.setItem(GAME_RESULT_STORAGE_KEY, JSON.stringify(payload));
+    } catch (error) {
+        console.warn('缓存游戏结果失败:', error);
+    }
+}
+
+/**
+ * 读取并清除缓存的游戏结果
+ */
+function consumeCachedGameResult() {
+    try {
+        const raw = sessionStorage.getItem(GAME_RESULT_STORAGE_KEY);
+        if (!raw) {
+            return null;
+        }
+        const parsed = JSON.parse(raw);
+        if (parsed.session_id && parsed.session_id !== currentSessionId) {
+            return null;
+        }
+        sessionStorage.removeItem(GAME_RESULT_STORAGE_KEY);
+        return parsed;
+    } catch (error) {
+        console.warn('读取游戏结果缓存失败:', error);
+        return null;
     }
 }
 
@@ -217,11 +292,19 @@ async function loadGameHistory() {
  */
 function initGamePage(sessionId) {
     currentSessionId = sessionId;
+    document.body.style.overflow = '';
+    latestGameOverData = null;
+    guessUsed = false;
+    const guessBtn = document.getElementById('guessBtn');
+    if (guessBtn) {
+        guessBtn.disabled = false;
+    }
 
     setupChatInput();
     setupSendButton();
     setupActionButtons();
     setupModalListeners();
+    setupGameOverActions();
     startGameTimer();
 
     // 加载游戏初始提示
@@ -290,7 +373,8 @@ async function sendQuestion() {
     input.disabled = true;
     document.getElementById('sendBtn').disabled = true;
 
-    showLoading('AI正在思考回答...');
+    const thinkingMessage = addAiThinkingMessage();
+    let gameEnded = false;
 
     try {
         const data = await apiRequest('/game/question', {
@@ -301,28 +385,43 @@ async function sendQuestion() {
             }),
         });
 
-        hideLoading();
-
         if (data.status === 'success') {
-            // 添加AI回答到聊天区域
-            addChatMessage(data.data.answer, 'ai');
+            const payload = data.data || {};
+            const answerText =
+                payload.answer ||
+                (payload.game_over
+                    ? payload.reveal_message || payload.final_message || '本局游戏已结束，正确答案将在下方揭晓。'
+                    : payload.fallback_message || 'AI正在组织语言，请继续关注。');
 
-            // 更新问题计数
-            updateQuestionCount(data.data.question_count);
+            updateThinkingMessage(thinkingMessage, answerText);
 
-            // 更新提示按钮状态
-            updateHintButton(data.data.hint_available, data.data.next_hint_at);
+            if (typeof payload.question_count === 'number') {
+                updateQuestionCount(payload.question_count);
+            }
+
+            if (Object.prototype.hasOwnProperty.call(payload, 'hint_available')) {
+                updateHintButton(payload.hint_available, payload.next_hint_at);
+            }
+
+            if (payload.game_over) {
+                gameEnded = true;
+                handleGameOver(payload);
+            }
         } else {
             throw new Error(data.message || '发送问题失败');
         }
     } catch (error) {
-        hideLoading();
+        if (thinkingMessage && thinkingMessage.parentNode) {
+            thinkingMessage.parentNode.removeChild(thinkingMessage);
+        }
         showError(error.message);
     } finally {
         // 重新启用输入
-        input.disabled = false;
-        document.getElementById('sendBtn').disabled = false;
-        input.focus();
+        if (!gameEnded) {
+            input.disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
     }
 }
 
@@ -331,6 +430,7 @@ async function sendQuestion() {
  */
 function addChatMessage(text, type) {
     const chatContainer = document.getElementById('chatContainer');
+    if (!chatContainer) return;
     const messageDiv = document.createElement('div');
     messageDiv.className = `chat-message ${type}`;
 
@@ -349,6 +449,243 @@ function addChatMessage(text, type) {
 
     // 滚动到底部
     chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+/**
+ * 添加AI思考中的占位消息
+ */
+function addAiThinkingMessage() {
+    const chatContainer = document.getElementById('chatContainer');
+    if (!chatContainer) return null;
+
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'chat-message ai thinking';
+    const time = getCurrentTimeString();
+
+    messageDiv.innerHTML = `
+        <div class="message-avatar">🤖</div>
+        <div class="message-content">
+            <div class="message-text thinking">
+                <span class="thinking-label">思考中</span>
+                <span class="thinking-dots">...</span>
+            </div>
+            <div class="message-time">${time}</div>
+        </div>
+    `;
+
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    return messageDiv;
+}
+
+/**
+ * 更新AI占位消息为真实回答
+ */
+function updateThinkingMessage(messageElement, text) {
+    if (!messageElement) return;
+    messageElement.classList.remove('thinking');
+
+    const textElement = messageElement.querySelector('.message-text');
+    if (textElement) {
+        textElement.classList.remove('thinking');
+        textElement.innerHTML = text;
+    }
+
+    const timeElement = messageElement.querySelector('.message-time');
+    if (timeElement) {
+        timeElement.textContent = getCurrentTimeString();
+    }
+
+    // 确保滚动位置更新
+    const chatContainer = document.getElementById('chatContainer');
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+}
+
+/**
+ * 处理游戏结束界面
+ */
+function handleGameOver(gameData = {}) {
+    latestGameOverData = gameData;
+
+    stopGameTimer();
+    disableGameInteractions();
+
+    const overlay = document.getElementById('gameOverOverlay');
+    if (!overlay) {
+        return;
+    }
+
+    const reasonKey = normalizeGameOverReason(gameData);
+    const config = GAME_OVER_CONFIG[reasonKey] || GAME_OVER_CONFIG.default;
+    if (reasonKey === 'wrong_answer') {
+        guessUsed = true;
+    }
+
+    cacheGameResult({
+        ...gameData,
+        is_correct: gameData?.is_correct ?? false,
+        end_reason: reasonKey,
+        game_over: true,
+    });
+
+    const iconEl = document.getElementById('gameOverIcon');
+    const titleEl = document.getElementById('gameOverTitle');
+    const subtitleEl = document.getElementById('gameOverSubtitle');
+    const answerNameEl = document.getElementById('gameOverAnswerName');
+    const answerMetaEl = document.getElementById('gameOverAnswerMeta');
+    const answerBlock = document.getElementById('gameOverAnswerBlock');
+    const statsContainer = document.getElementById('gameOverStats');
+    const extraEl = document.getElementById('gameOverExtra');
+
+    if (iconEl) {
+        iconEl.textContent = gameData.icon_override || config.icon;
+    }
+
+    if (titleEl) {
+        titleEl.textContent = gameData.title_override || config.title;
+    }
+
+    const subtitle = gameData.subtitle_override || gameData.message || config.subtitle;
+    if (subtitleEl) {
+        subtitleEl.textContent = subtitle;
+    }
+
+    const characterInfo = gameData.character_info || {};
+    const correctAnswer = characterInfo.name || gameData.correct_answer;
+
+    if (correctAnswer) {
+        answerNameEl && (answerNameEl.textContent = correctAnswer);
+        const metaParts = [
+            characterInfo.category,
+            characterInfo.time_period,
+            characterInfo.difficulty || characterInfo.difficulty_level || gameData.difficulty,
+        ].filter(Boolean);
+        if (answerMetaEl) {
+            answerMetaEl.textContent = metaParts.length > 0 ? metaParts.join(' · ') : '正确答案已揭晓';
+        }
+        answerBlock?.classList.remove('hidden');
+    } else {
+        answerBlock?.classList.add('hidden');
+    }
+
+    renderGameOverStats(gameData.game_summary || gameData.summary);
+
+    const extraMessage = gameData.reason_detail || gameData.extra_message;
+    if (extraMessage && extraEl) {
+        extraEl.textContent = extraMessage;
+        extraEl.classList.remove('hidden');
+    } else if (extraEl) {
+        extraEl.classList.add('hidden');
+    }
+
+    overlay.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+/**
+ * 禁用互动控件
+ */
+function disableGameInteractions() {
+    const idsToDisable = ['questionInput', 'sendBtn', 'hintBtn', 'guessBtn', 'surrenderBtn'];
+    idsToDisable.forEach((id) => {
+        const element = document.getElementById(id);
+        if (!element) return;
+        if ('disabled' in element) {
+            element.disabled = true;
+        }
+    });
+}
+
+/**
+ * 渲染游戏结束统计卡片
+ */
+function renderGameOverStats(summary) {
+    const container = document.getElementById('gameOverStats');
+    if (!container) return;
+
+    if (!summary) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+    }
+
+    const stats = [];
+    const totalQuestions = summary.total_questions ?? summary.question_count;
+    const hintsUsed = summary.hints_used ?? summary.hints ?? summary.used_hints;
+    const duration = summary.duration ?? summary.elapsed_seconds ?? summary.time_elapsed;
+    const difficulty = summary.difficulty ?? summary.difficulty_level;
+
+    if (typeof totalQuestions === 'number') {
+        stats.push({ label: '提问次数', value: totalQuestions });
+    }
+
+    if (typeof hintsUsed === 'number') {
+        stats.push({ label: '使用提示', value: hintsUsed });
+    }
+
+    if (typeof duration === 'number') {
+        stats.push({ label: '游戏时长', value: formatDuration(Math.max(0, Math.floor(duration))) });
+    }
+
+    if (difficulty) {
+        const diffKey = typeof difficulty === 'string' ? difficulty.toLowerCase() : difficulty;
+        const diffLabelMap = {
+            easy: '简单',
+            medium: '中等',
+            hard: '困难',
+        };
+        stats.push({ label: '难度', value: diffLabelMap[diffKey] || difficulty });
+    }
+
+    if (stats.length === 0) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+    }
+
+    container.classList.remove('hidden');
+    container.innerHTML = stats
+        .map(
+            (stat) => `
+                <div class="game-over-stat">
+                    <span class="game-over-stat-label">${stat.label}</span>
+                    <span class="game-over-stat-value">${stat.value}</span>
+                </div>
+            `
+        )
+        .join('');
+}
+
+/**
+ * 标准化游戏结束原因
+ */
+function normalizeGameOverReason(gameData) {
+    const reasonRaw = (gameData?.end_reason || gameData?.reason || gameData?.game_status || '').toString().toLowerCase();
+    const reasonMap = {
+        surrender: 'surrender',
+        giveup: 'surrender',
+        give_up: 'surrender',
+        concede: 'surrender',
+        wrong: 'wrong_answer',
+        incorrect: 'wrong_answer',
+        failed: 'wrong_answer',
+        wrong_answer: 'wrong_answer',
+        lose: 'wrong_answer',
+        lost: 'wrong_answer',
+        max_questions: 'question_limit',
+        question_limit: 'question_limit',
+        question_limit_reached: 'question_limit',
+        max_questions_reached: 'question_limit',
+        max_attempts: 'question_limit',
+        attempts_exhausted: 'question_limit',
+        limit_reached: 'question_limit',
+        questions_maxed: 'question_limit',
+    };
+
+    return reasonMap[reasonRaw] || (gameData?.is_correct === false ? 'wrong_answer' : 'default');
 }
 
 /**
@@ -373,7 +710,8 @@ function updateHintButton(available, nextHintAt) {
         hintCount.textContent = '(可用)';
     } else {
         hintBtn.disabled = true;
-        hintCount.textContent = `(${nextHintAt}个问题后)`;
+        const label = nextHintAt !== undefined && nextHintAt !== null ? `${nextHintAt}个问题后` : '暂不可用';
+        hintCount.textContent = `(${label})`;
     }
 }
 
@@ -395,6 +733,10 @@ function setupActionButtons() {
     const guessBtn = document.getElementById('guessBtn');
     if (guessBtn) {
         guessBtn.addEventListener('click', () => {
+            if (guessUsed) {
+                showError('本局游戏仅有一次猜测机会，请等待下一局再尝试。');
+                return;
+            }
             showModal('guessModal');
         });
     }
@@ -452,6 +794,34 @@ function setupModalListeners() {
 }
 
 /**
+ * 设置游戏结束界面按钮
+ */
+function setupGameOverActions() {
+    const viewResultBtn = document.getElementById('gameOverViewResultBtn');
+    const retryBtn = document.getElementById('gameOverRetryBtn');
+    const backBtn = document.getElementById('gameOverBackBtn');
+
+    viewResultBtn?.addEventListener('click', () => {
+        document.body.style.overflow = '';
+        if (currentSessionId) {
+            window.location.href = `/result?session_id=${currentSessionId}`;
+        } else {
+            window.location.href = '/';
+        }
+    });
+
+    retryBtn?.addEventListener('click', () => {
+        document.body.style.overflow = '';
+        window.location.href = '/?play_again=1';
+    });
+
+    backBtn?.addEventListener('click', () => {
+        document.body.style.overflow = '';
+        window.location.href = '/';
+    });
+}
+
+/**
  * 设置猜答案模态框
  */
 function setupGuessModal() {
@@ -488,6 +858,11 @@ async function submitGuess() {
 
     hideModal('guessModal');
     showLoading('正在验证答案...');
+    const guessBtn = document.getElementById('guessBtn');
+    if (guessBtn) {
+        guessBtn.disabled = true;
+    }
+    let gameEnded = false;
 
     try {
         const data = await apiRequest('/game/guess', {
@@ -498,20 +873,54 @@ async function submitGuess() {
             }),
         });
 
-        hideLoading();
-
         if (data.status === 'success') {
-            // 停止计时器
-            stopGameTimer();
+            const payload = data.data || {};
 
-            // 跳转到结果页面
-            window.location.href = `/result?session_id=${currentSessionId}`;
+            if (payload.is_correct) {
+                stopGameTimer();
+                cacheGameResult({
+                    ...payload,
+                    is_correct: true,
+                    end_reason: 'correct',
+                    game_over: true,
+                });
+                window.location.href = `/result?session_id=${currentSessionId}`;
+                return;
+            }
+
+            if (payload.answer) {
+                addChatMessage(payload.answer, 'ai');
+            }
+
+            if (payload.game_over) {
+                guessUsed = true;
+                gameEnded = true;
+                handleGameOver({ ...payload, end_reason: payload.end_reason || 'wrong_answer' });
+            } else {
+                guessUsed = true;
+                gameEnded = true;
+                handleGameOver({
+                    ...payload,
+                    game_over: true,
+                    end_reason: payload.end_reason || 'wrong_answer',
+                    message: payload.message || '答案不正确，本局游戏结束。',
+                });
+            }
         } else {
             throw new Error(data.message || '提交答案失败');
         }
     } catch (error) {
-        hideLoading();
         showError(error.message);
+        if (guessBtn && !guessUsed) {
+            guessBtn.disabled = false;
+        }
+    } finally {
+        hideLoading();
+        if (gameEnded) {
+            document.body.style.overflow = 'hidden';
+        } else if (guessBtn && !guessUsed) {
+            guessBtn.disabled = false;
+        }
     }
 }
 
@@ -535,6 +944,7 @@ function setupSurrenderModal() {
 async function confirmSurrender() {
     hideModal('surrenderModal');
     showLoading('正在结束游戏...');
+    let gameEnded = false;
 
     try {
         // 调用投降API（使用猜测API，传递特殊标记）
@@ -546,16 +956,21 @@ async function confirmSurrender() {
             }),
         });
 
-        hideLoading();
+        const payload = data.data || {};
 
-        // 停止计时器
-        stopGameTimer();
+        if (payload.answer) {
+            addChatMessage(payload.answer, 'ai');
+        }
 
-        // 跳转到结果页面
-        window.location.href = `/result?session_id=${currentSessionId}`;
+        gameEnded = true;
+        handleGameOver({ ...payload, game_over: true, end_reason: payload.end_reason || 'surrender' });
     } catch (error) {
-        hideLoading();
         showError(error.message);
+    } finally {
+        hideLoading();
+        if (gameEnded) {
+            document.body.style.overflow = 'hidden';
+        }
     }
 }
 
@@ -632,48 +1047,33 @@ async function loadGameResult() {
     showLoading('正在加载结果...');
 
     try {
-        // 这里应该从后端获取游戏结果
-        // 暂时使用占位数据
-        const data = {
-            status: 'success',
-            data: {
-                is_correct: true,
-                character_info: {
-                    name: '拿破仑·波拿巴',
-                    category: '历史人物',
-                    time_period: '1769-1821',
-                    key_features: ['法国皇帝', '军事天才', '拿破仑法典'],
-                    background: '拿破仑·波拿巴（1769-1821）是法国军事家、政治家...',
-                    achievements: [
-                        '建立法兰西第一帝国，成为法国皇帝',
-                        '颁布《拿破仑法典》，影响世界法律体系',
-                        '指挥奥斯特利茨战役等多场经典战役',
-                        '推动欧洲现代化进程',
-                    ],
-                },
-                game_summary: {
-                    total_questions: 12,
-                    hints_used: 1,
-                    duration: 512,
-                    difficulty: 'medium',
-                },
-                conversation: [
-                    // 对话历史
-                ],
-            },
-        };
+        let result = consumeCachedGameResult();
+
+        if (!result) {
+            const response = await apiRequest(`/game/result?session_id=${currentSessionId}`);
+            if (response.status === 'success') {
+                result = response.data;
+            } else {
+                throw new Error(response.message || '获取结果失败');
+            }
+        }
 
         hideLoading();
 
-        // 更新页面内容
-        updateResultStatus(data.data.is_correct);
-        updateCharacterInfo(data.data.character_info);
-        updateGameSummary(data.data.game_summary);
-        updateConversationReview(data.data.conversation);
+        if (!result) {
+            showError('未找到本局游戏结果');
+            window.location.href = '/';
+            return;
+        }
 
+        updateResultStatus(result);
+        updateCharacterInfo(result.character_info);
+        updateGameSummary(result.game_summary);
+        updateConversationReview(result.conversation);
+        updateShareText(result);
     } catch (error) {
         hideLoading();
-        showError(error.message);
+        showError(error.message || '加载结果失败');
     }
 }
 

@@ -98,6 +98,37 @@
         </div>
     </div>
 
+    <!-- 游戏结束界面 -->
+    <div id="gameOverOverlay" class="game-over-overlay hidden" role="dialog" aria-modal="true">
+        <div class="game-over-card">
+            <div class="game-over-header">
+                <div class="game-over-icon" id="gameOverIcon">😢</div>
+                <div class="game-over-texts">
+                    <h2 class="game-over-title" id="gameOverTitle">本局游戏结束</h2>
+                    <p class="game-over-subtitle" id="gameOverSubtitle">这一次没有猜中正确答案。</p>
+                </div>
+            </div>
+
+            <div class="game-over-answer" id="gameOverAnswerBlock">
+                <span class="answer-label">正确答案</span>
+                <h3 class="answer-name" id="gameOverAnswerName">—</h3>
+                <p class="answer-meta" id="gameOverAnswerMeta">—</p>
+            </div>
+
+            <div class="game-over-stats" id="gameOverStats">
+                <!-- 统计信息由JS动态填充 -->
+            </div>
+
+            <p class="game-over-extra hidden" id="gameOverExtra"></p>
+
+            <div class="game-over-actions">
+                <button class="game-over-btn primary" id="gameOverViewResultBtn">📄 查看详细结果</button>
+                <button class="game-over-btn ghost" id="gameOverRetryBtn">🔄 再玩一局</button>
+                <button class="game-over-btn secondary" id="gameOverBackBtn">🏠 返回首页</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 猜答案弹窗 -->
     <div id="guessModal" class="modal hidden">
         <div class="modal-content">
